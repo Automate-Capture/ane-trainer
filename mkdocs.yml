@@ -1,10 +1,10 @@
 site_name: ANE Trainer
-site_url: https://lumi-node.github.io/ane-trainer/
+site_url: https://automate-capture.github.io/ane-trainer/
 site_description: "Train small neural networks directly on Apple Neural Engine hardware."
 site_author: Andrew Young
-repo_url: https://github.com/Lumi-node/ane-trainer
-repo_name: Lumi-node/ane-trainer
-edit_uri: edit/main/docs/
+repo_url: https://github.com/Automate-Capture/ane-trainer
+repo_name: Automate-Capture/ane-trainer
+edit_uri: edit/master/docs/
 
 theme:
   name: material
@@ -62,7 +62,7 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/Lumi-node/ane-trainer
+      link: https://github.com/Automate-Capture/ane-trainer
   generator: false
 
 extra_css:

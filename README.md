@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lumi-node/ane-trainer"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License Badge"></a>
-  <a href="https://github.com/Lumi-node/ane-trainer"><img src="https://img.shields.io/badge/Python-3.10%2B-blue.svg" alt="Python Version Badge"></a>
-  <a href="https://github.com/Lumi-node/ane-trainer"><img src="https://img.shields.io/badge/Tests-1%2B-green.svg" alt="Tests Badge"></a>
+  <a href="https://github.com/Automate-Capture/ane-trainer"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License Badge"></a>
+  <a href="https://github.com/Automate-Capture/ane-trainer"><img src="https://img.shields.io/badge/Python-3.10%2B-blue.svg" alt="Python Version Badge"></a>
+  <a href="https://github.com/Automate-Capture/ane-trainer"><img src="https://img.shields.io/badge/Tests-1%2B-green.svg" alt="Tests Badge"></a>
 </p>
 
 ---

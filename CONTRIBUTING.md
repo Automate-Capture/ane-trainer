@@ -5,7 +5,7 @@ Thank you for your interest in contributing to ANE Trainer!
 ## Development Setup
 
 ```bash
-git clone https://github.com/Lumi-node/ane-trainer.git
+git clone https://github.com/Automate-Capture/ane-trainer.git
 cd ane-trainer
 pip install -e ".[dev]"
 ```
