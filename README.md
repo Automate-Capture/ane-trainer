@@ -1,108 +1,75 @@
-<p align="center">
-  <img src="assets/hero.jpg" alt="ANE Trainer" width="900">
+# ANE Trainer
+
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10 or later">
+  <a href="https://automate-capture.github.io/ane-trainer/"><img src="https://img.shields.io/badge/docs-site-blue.svg" alt="Documentation"></a>
 </p>
 
-<h1 align="center">ANE Trainer</h1>
+ANE Trainer trains a small two-layer network on MNIST handwritten digits with PyTorch, and wraps the forward pass in a function meant to be routed to the Apple Neural Engine later.
+
+**Status:** an experimental implementation, installed from source. **No part of it runs on the Neural Engine yet**: all training and inference run on the CPU through PyTorch, on any operating system. It has no recorded training results; the repository's own paper (`paper/`) says empirical results on ANE training are not available.
 
 <p align="center">
-  <strong>Train small neural networks directly on Apple Neural Engine hardware.</strong>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/figures/step-dark.svg">
+    <img src="docs/assets/figures/step-light.svg" alt="One training step on a batch of 32 MNIST digits: the batch goes through the two-layer SimpleNN, CrossEntropyLoss, a backward pass and an SGD update, all as PyTorch CPU operations. The Apple Neural Engine is shown dashed because no code calls it." width="792">
+  </picture>
 </p>
 
-<p align="center">
-  <a href="https://github.com/Automate-Capture/ane-trainer"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License Badge"></a>
-  <a href="https://github.com/Automate-Capture/ane-trainer"><img src="https://img.shields.io/badge/Python-3.10%2B-blue.svg" alt="Python Version Badge"></a>
-  <a href="https://github.com/Automate-Capture/ane-trainer"><img src="https://img.shields.io/badge/Tests-1%2B-green.svg" alt="Tests Badge"></a>
-</p>
+The Apple Neural Engine (ANE) is the accelerator in Apple Silicon chips. Apple exposes it for running trained models, not for training. The project asks whether training could be made to use it through undocumented interfaces. The code so far is the surrounding scaffold: data loading, a model, a training step and a command line. In `ane_trainer/core.py`, `ane_forward_pass()` calls `is_apple_silicon()` and then runs the model on the CPU in every case; the branch where the ANE would be used is an empty placeholder. `train_step()` does not call `ane_forward_pass()` at all.
 
----
-
-ANE Trainer is a proof-of-concept framework exploring the gap between standard deep learning training workflows and the specialized inference capabilities of Apple's Neural Engine (ANE). It provides a clean MNIST training pipeline with Apple Silicon detection and a forward-pass abstraction layer designed for future ANE acceleration.
-
-**Current status:** ANE hardware training is **experimental/placeholder**. The `ane_forward_pass` function detects Apple Silicon but currently falls back to CPU execution in all cases. The ANE hardware path is stubbed for future implementation via reverse-engineered APIs. On non-Apple hardware, everything runs on CPU via PyTorch.
-
----
-
-## Quick Start
-
-Install the package:
+## Try it
 
 ```bash
-pip install ane_trainer
+git clone https://github.com/Automate-Capture/ane-trainer.git
+cd ane-trainer
+pip install .
 ```
 
-Train an MNIST model via the CLI (no subcommands -- all arguments are flags):
+The repository is `ane-trainer`; the Python package is `ane_trainer`. It needs Python 3.10 or later and installs NumPy, PyTorch and torchvision. The first run downloads MNIST into the folder you name, so the folder's parent must exist.
+
+Train from the command line (all three of `--dataset`, `--epochs` and `--output` are required; the output folder must exist):
 
 ```bash
 python -m ane_trainer --dataset ./mnist_data --epochs 5 --output model.pt
 python -m ane_trainer --dataset ./mnist_data --epochs 10 --output model.pt --batch-size 64 --learning-rate 0.005
 ```
 
-Or use the Python API directly:
+It prints one line per epoch, `Epoch N: Loss x.xxxx`, and saves the weights with `torch.save(model.state_dict(), ...)`.
+
+Or call the pieces from Python:
 
 ```python
 import numpy as np
 import torch
 from ane_trainer.models import build_model
 from ane_trainer.data import load_dataset
-from ane_trainer.core import train_step
+from ane_trainer.core import train_step, ane_forward_pass
 
-# Load MNIST dataset (downloads on first run)
-X_train, y_train, X_test, y_test = load_dataset("./mnist_data")
-# X_train: (60000, 28, 28) float32, y_train: (60000,) int64
+X_train, y_train, X_test, y_test = load_dataset("./mnist_data")  # X: (N, 28, 28) float32 in [0, 1]
 
-# Build a 2-layer feedforward network (all 3 args required)
 model = build_model(input_size=784, hidden_size=128, output_size=10)
-
-# Set up optimizer and loss
 optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
 loss_fn = torch.nn.CrossEntropyLoss()
 
-# Flatten images and run one training step
 x_batch = X_train[:32].reshape(32, 784).astype(np.float32)
 y_batch = y_train[:32]
 loss = train_step(model, x_batch, y_batch, optimizer, loss_fn)
 print(f"Loss: {loss:.4f}")
+
+logits = ane_forward_pass(model, x_batch)  # numpy float32, shape (32, 10); CPU in every case today
 ```
 
-## What Can You Do?
+`example.py` in the repository root runs a 3-epoch version of the same workflow.
 
-### Train MNIST Models
-The training pipeline handles data loading, batching, and SGD optimization. Training runs on CPU (with Apple Silicon detection for future ANE acceleration).
+## What is and is not measured
 
-```python
-from ane_trainer.core import train_step
+Nothing about speed, accuracy or energy use is recorded in the repository. The tests in `tests/` check input validation, platform detection and the basic functions; whether they pass on your machine is for you to run (`pip install pytest`, then `pytest tests/`). Nothing was tried on a Mac with an Apple chip, and no Neural Engine code path exists to try.
 
-# train_step takes 5 arguments and returns a scalar loss (float)
-loss = train_step(model, x_batch, y_batch, optimizer, loss_fn)
-print(f"Loss: {loss:.4f}")
-```
+## How the code is organised
 
-### ANE-Aware Forward Pass
-The `ane_forward_pass` function provides a hardware abstraction layer. It detects Apple Silicon and is designed to route computation to the ANE in a future release. Currently, it executes on CPU in all cases.
-
-```python
-from ane_trainer.core import ane_forward_pass
-
-# x must be numpy float32, shape (batch_size, 784)
-logits = ane_forward_pass(model, x_batch)  # returns numpy float32, shape (batch_size, 10)
-```
-
-### Load and Cache Datasets
-The `data` module downloads and caches MNIST via torchvision. Pass a filesystem path (not a dataset name).
-
-```python
-from ane_trainer.data import load_dataset
-
-# Returns 4 numpy arrays: X_train, y_train, X_test, y_test
-X_train, y_train, X_test, y_test = load_dataset("./mnist_data")
-print(f"Training samples: {X_train.shape[0]}")  # 60000
-```
-
-## Architecture
-
-The system is modularized to separate concerns: data handling, model definition, core training logic, and the command-line interface.
-
-The flow is orchestrated by `ane_trainer/__main__.py` which invokes `ane_trainer/cli.py`. The CLI calls `ane_trainer/core.py`, which manages the training loop. This loop relies on `ane_trainer/data.py` for input and `ane_trainer/models.py` for network structure. The `ane_forward_pass` function in `ane_trainer/core.py` provides the hardware abstraction layer, with Apple Silicon detection via `ane_trainer/utils.py` (ANE path is currently a placeholder; all execution falls back to CPU).
+`ane_trainer/__main__.py` calls `ane_trainer/cli.py`, which loads data with `data.py`, builds the model with `models.py` and loops over `train_step()` in `core.py`. `utils.py` holds the Apple Silicon check.
 
 ```mermaid
 graph TD
@@ -144,25 +111,16 @@ Runs inference with Apple Silicon detection. Currently falls back to CPU in all 
 ### `ane_trainer.utils.is_apple_silicon() -> bool`
 Returns `True` if running on Darwin with an ARM64 processor.
 
-## Research Background
+## Background
 
-This project is inspired by the growing need to deploy sophisticated models efficiently on edge devices, particularly those leveraging specialized accelerators like the Apple Neural Engine. The concept explores the feasibility of training models directly on inference-optimized hardware, a topic often discussed in the context of hardware-aware ML compilation.
+The repository's own write-up is `paper/ANE-Trainer-Young2026.pdf` (source `paper/main.tex`), with a longer discussion in the [research page](https://automate-capture.github.io/ane-trainer/research/). It describes the goal and calls the code a proof-of-concept skeleton. The repository does not name any other paper that it implements.
 
-## Testing
-
-Tests are located in the `tests/` directory and cover basic functionality checks.
-
-```bash
-pytest tests/
-```
+This is one of the organisation's experimental implementations. Published code alone does not establish independent reproduction or production readiness.
 
 ## Contributing
 
-Contributions are welcome! Please feel free to fork the repository and submit a Pull Request. Ensure your changes adhere to the existing code style and include tests for new features.
-
-## Citation
-
-This project is an exploratory implementation and does not cite specific external research papers as its core functionality is based on reverse-engineered API interaction.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
-The project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+MIT. See [LICENSE](LICENSE).
