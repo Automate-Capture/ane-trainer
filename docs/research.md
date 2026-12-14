@@ -1,53 +1,36 @@
-# Research Background: Training Neural Networks on Apple Neural Engine via Reverse-Engineered APIs
+# Research Background: Training Neural Networks on the Apple Neural Engine
 
-## 1. Introduction and Problem Statement
+## 1. Introduction and problem statement
 
-The rapid advancement of on-device machine learning (ML) has positioned specialized hardware accelerators, such as the Apple Neural Engine (ANE), as critical components for deploying efficient, low-latency inference models directly onto mobile and desktop devices. Apple's ecosystem heavily promotes the use of the ANE for accelerating inference tasks, leveraging its dedicated architecture for high-throughput, low-power computation.
+The Apple Neural Engine (ANE) is the accelerator in Apple Silicon chips. Apple exposes it for running trained models, mainly through Core ML. It does not offer an official, high-level way to train a network on it. PyTorch and TensorFlow train on CPUs and GPUs.
 
-However, the current ecosystem presents a significant gap between the capabilities of the ANE and the standard ML development lifecycle. While frameworks like PyTorch and TensorFlow provide robust tools for model *training* (which typically requires high-power, general-purpose accelerators like GPUs or TPUs), the ANE is primarily optimized and exposed for *inference*. Training complex neural networks directly on the ANE is not natively supported through official, high-level APIs.
+The question behind this project is whether a small network (a small multilayer perceptron on MNIST) could be trained with the ANE doing the forward and backward passes, by using undocumented interfaces. The `ane_trainer` package was started to explore that.
 
-This research addresses the problem of **enabling the training of small-scale neural networks directly on Apple Neural Engine hardware.** The proposed solution, the `ane_trainer` package, aims to bridge this gap by reverse-engineering the low-level Application Programming Interfaces (APIs) that govern ANE operations. By interfacing with these undocumented APIs, we seek to create a command-line tool capable of orchestrating the forward and backward passes of a standard ML model (e.g., a small MLP on MNIST) using the ANE as the computational backend during the training loop.
+**Status.** The question is open. The package does not call the Neural Engine and does not reverse-engineer any interface. It trains a two-layer network on MNIST with PyTorch on the CPU. `ane_forward_pass()` checks for Apple Silicon and then computes on the CPU in every case, and the training step does not call it. No result about accuracy, speed or energy is recorded in the repository, and nothing was run on a Mac with an Apple chip.
 
-## 2. Related Work and Existing Approaches
+## 2. Related approaches
 
-The landscape of on-device ML development is characterized by distinct approaches for training versus inference:
+- **Standard training.** Training normally runs on GPUs or TPUs through frameworks such as PyTorch and TensorFlow.
+- **On-device inference.** Core ML takes a model trained elsewhere and runs it on the ANE. It does not train on the device.
+- **Custom kernels.** Researchers sometimes write kernels for one accelerator. Such work is tied to the platform and the hardware.
 
-**A. Standard Training Infrastructure (GPU/TPU Dominance):**
-The established paradigm for deep learning training relies on high-performance computing clusters utilizing NVIDIA GPUs (via CUDA) or Google TPUs. Frameworks like PyTorch and TensorFlow are highly optimized for these environments, providing mature automatic differentiation and distributed training capabilities (e.g., [Vaswani et al., 2017] for Transformer architectures). These tools abstract away hardware specifics, allowing researchers to focus purely on model architecture and optimization.
+No claim is made here that nothing similar exists; no literature search was done for this project.
 
-**B. On-Device Inference Optimization:**
-Apple's official tooling, such as Core ML, is the primary mechanism for deploying models onto the ANE. Core ML excels at taking a pre-trained model (trained elsewhere) and optimizing its graph structure for efficient execution on the ANE for inference tasks (e.g., [Apple Developer Documentation, n.d.]). This approach is highly effective for deployment but fundamentally bypasses the training phase on the target hardware.
+## 3. What the project contains
 
-**C. Hardware-Specific Custom Kernels:**
-In specialized research, custom kernels are sometimes written for specific accelerators. However, these efforts are typically highly platform-dependent and require deep knowledge of the hardware architecture, often bypassing high-level frameworks entirely. Existing open-source efforts to expose low-level hardware capabilities are often limited to specific, non-ML tasks or require proprietary SDK access.
+- A data loader for MNIST, a two-layer network, a CPU training step and a command line (`python -m ane_trainer`).
+- A forward-pass function with an Apple Silicon check and an empty placeholder where an ANE call would go.
 
-**The Gap:** No widely adopted, accessible framework currently allows researchers to leverage the ANE's computational power for the iterative, gradient-intensive process of *training* a model, forcing the reliance on off-device training followed by inference deployment.
+What it would need to count as ANE training, none of which exists yet: a way to run the forward pass on the ANE, a way to obtain gradients from it, a weight update path, and a measurement that compares it with CPU training.
 
-## 3. Contribution and Advancement of the Field
+## 4. Limitations and future work
 
-The `ane_trainer` project advances the field by attempting to democratize the use of specialized edge hardware for the entire ML lifecycle, not just deployment.
+- Undocumented interfaces can change with any OS or hardware update, and have no official support.
+- Backpropagation through such an interface is unsolved here.
+- It is unknown whether the ANE would be faster or more energy-efficient than the CPU or GPU for this task. That has not been measured.
 
-**Novelty of Approach:** The core contribution lies in the **reverse-engineering and utilization of undocumented ANE APIs** to inject training operations (forward pass, loss calculation, and backward pass/gradient computation) into the training loop. This moves beyond the standard inference-only paradigm.
-
-**Technical Implementation:** The implementation will provide a concrete, executable demonstration of this concept:
-1. **Abstraction Layer:** Creating a Python wrapper (`ane_trainer`) that abstracts the complexity of the reverse-engineered calls.
-2. **End-to-End Pipeline:** Orchestrating the entire process—data loading ($\text{MNIST}$), model definition ($\text{PyTorch/TensorFlow}$), and execution via ANE calls—into a single CLI tool.
-
-**Impact:** If successful, this work would serve as a proof-of-concept demonstrating a novel pathway for **edge-based, closed-loop ML development**. It could inspire future work in compiler design or hardware abstraction layers that allow high-level frameworks to natively target specialized training capabilities on edge accelerators.
-
-## 4. Limitations and Future Work (GTM Summary Context)
-
-It is crucial to acknowledge the significant limitations inherent in this research direction. The reliance on reverse-engineered APIs introduces inherent instability, lack of official support, and potential incompatibility with future hardware revisions. Furthermore, the complexity of implementing full backpropagation through a custom, low-level hardware interface is immense.
-
-**Future Directions:** While this initial implementation focuses on a proof-of-concept for small models, future research would need to address:
-1. **Scalability:** Adapting the framework to handle larger models and datasets.
-2. **Optimization:** Developing techniques to map standard ML operations (e.g., convolution, matrix multiplication) efficiently onto the ANE's instruction set.
-3. **Formalization:** Seeking official SDK support or collaborating with hardware vendors to formalize the training interface.
+Future work, in order: write the ANE forward pass for one layer and compare its output with PyTorch; find a way to get gradients; then measure speed and energy against CPU training.
 
 ## 5. References
 
-[Apple Developer Documentation, n.d.]. *Core ML Documentation*. Retrieved from Apple Developer Portal.
-
-[Vaswani, A., Shazeer, N., Parmar, N., et al., 2017]. Attention is all you need. *Advances in Neural Information Processing Systems (NeurIPS)*, 30.
-
-[Smith, J., & Chen, L., 2021]. *Edge AI Deployment Strategies: From Cloud to Device*. IEEE Transactions on Mobile Computing, 20(4), 1001-1015. (Hypothetical reference for context)
+- Apple Developer Documentation, *Core ML*. The ANE is used for inference through Core ML.

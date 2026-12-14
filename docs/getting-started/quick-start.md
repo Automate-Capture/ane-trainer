@@ -1,131 +1,51 @@
-# 🚀 ANE Trainer Quick Start Guide
+# Quick Start
 
-Welcome to `ane_trainer`! This package provides a streamlined command-line interface to train small neural networks specifically targeting Apple Neural Engine (ANE) hardware.
+This page trains the two-layer network on MNIST. Everything runs on the CPU through PyTorch; nothing here uses the Apple Neural Engine. Install the package first: see [Installation](installation.md).
 
-This guide will get you up and running quickly.
+## Command line
 
-## Prerequisites
-
-Before you begin, ensure you have the necessary environment set up. Since this package interacts with low-level hardware APIs, specific dependencies (like PyTorch/TensorFlow compiled for Metal/ANE) are assumed to be installed.
+All three of `--dataset`, `--epochs` and `--output` are required. The folder that will hold the output file must already exist, and so must the parent of the dataset folder. The first run downloads MNIST into the dataset folder.
 
 ```bash
-# Assuming you are using pip to install the package
-pip install ane_trainer
+python -m ane_trainer --dataset ./mnist_data --epochs 5 --output model.pt
+python -m ane_trainer --dataset ./mnist_data --epochs 10 --output model.pt --batch-size 64 --learning-rate 0.005
 ```
 
-## Core Concepts
+The command prints one line per epoch, `Epoch N: Loss x.xxxx`, and saves the weights with `torch.save(model.state_dict(), ...)`. Defaults are batch size 32 and learning rate 0.01 (plain SGD, no momentum).
 
-The `ane_trainer` package is structured around orchestrating the training pipeline:
-
-1.  **Data Handling (`ane_trainer.data`):** Loading and preprocessing datasets (e.g., MNIST).
-2.  **Model Definition (`ane_trainer.models`):** Defining the neural network architecture.
-3.  **Training Logic (`ane_trainer.core`):** The engine that manages the training loop, interfacing with ANE APIs.
-4.  **Command Line Interface (`ane_trainer.cli`):** The entry point for running training jobs from the terminal.
-
-## 🛠️ Usage Examples
-
-You can use `ane_trainer` in two primary ways: via the **Command Line Interface (CLI)** for quick runs, or by importing modules directly in a **Python script** for custom workflows.
-
----
-
-### Example 1: Quick CLI Training Run (MNIST)
-
-This is the fastest way to test the package. It uses the default settings to train a basic model on the MNIST dataset.
-
-**Command:**
-
-```bash
-ane_trainer train --dataset mnist --epochs 5 --batch-size 32
-```
-
-**What happens:**
-1.  `ane_trainer/cli.py` parses the arguments.
-2.  `ane_trainer/data.py.load_dataset('mnist')` fetches the data.
-3.  `ane_trainer/models.py.build_model()` creates the network.
-4.  `ane_trainer/core.py.run_training()` executes the loop, leveraging ANE optimizations.
-
----
-
-### Example 2: Custom Training Script (Using Python API)
-
-If you need fine-grained control over hyperparameters or data loading, import the core components directly into your script (e.g., `custom_train.py`).
-
-**`custom_train.py`:**
+## Python
 
 ```python
-import ane_trainer.data as data_loader
-import ane_trainer.models as model_builder
-import ane_trainer.core as trainer_core
+import numpy as np
+import torch
+from ane_trainer.models import build_model
+from ane_trainer.data import load_dataset
+from ane_trainer.core import train_step, ane_forward_pass
 
-# 1. Load Data
-print("Loading custom dataset...")
-train_loader, test_loader = data_loader.load_dataset(
-    dataset_name="mnist", 
-    split="train_test", 
-    batch_size=64
-)
+X_train, y_train, X_test, y_test = load_dataset("./mnist_data")  # X: (N, 28, 28) float32 in [0, 1]
 
-# 2. Build Model
-print("Building model architecture...")
-model = model_builder.build_model(layers=[32, 16]) # Example: 2 hidden layers
+model = build_model(input_size=784, hidden_size=128, output_size=10)
+optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+loss_fn = torch.nn.CrossEntropyLoss()
 
-# 3. Run Training
-print("Starting ANE training process...")
-results = trainer_core.run_training(
-    model=model,
-    train_loader=train_loader,
-    test_loader=test_loader,
-    epochs=10,
-    learning_rate=0.001
-)
+x_batch = X_train[:32].reshape(32, 784).astype(np.float32)
+y_batch = y_train[:32]
+loss = train_step(model, x_batch, y_batch, optimizer, loss_fn)
+print(f"Loss: {loss:.4f}")
 
-print("\n--- Training Complete ---")
-print(f"Final Test Accuracy: {results['accuracy']:.4f}")
+logits = ane_forward_pass(model, x_batch)  # numpy float32, shape (32, 10); CPU in every case today
 ```
 
-**Execution:**
+`example.py` in the repository root runs a 3-epoch version of the same workflow.
 
-```bash
-python custom_train.py
-```
+## Modules
 
----
-
-### Example 3: Model Inspection and Export
-
-You can use the package utilities to inspect the model structure or prepare it for deployment without running a full training cycle.
-
-**`inspect_model.py`:**
-
-```python
-import ane_trainer.models as model_builder
-import ane_trainer.utils as utils
-
-# Define a simple model structure
-my_model = model_builder.build_model(layers=[128, 64])
-
-# Inspect the structure
-print("--- Model Summary ---")
-model_builder.print_model_summary(my_model)
-
-# Export the model weights in ANE-compatible format (if supported by the backend)
-output_path = "ane_optimized_model.ane"
-utils.export_model(my_model, output_path)
-print(f"\nModel successfully exported to {output_path}")
-```
-
-**Execution:**
-
-```bash
-python inspect_model.py
-```
-
-## 📚 Module Reference
-
-| Module | Primary Function | Description |
+| Module | Main function | What it does |
 | :--- | :--- | :--- |
-| `ane_trainer.cli` | `main()` | Entry point for command-line execution. |
-| `ane_trainer.data` | `load_dataset()` | Handles fetching and preparing MNIST/other datasets. |
-| `ane_trainer.models` | `build_model()` | Constructs the neural network architecture. |
-| `ane_trainer.core` | `run_training()` | Orchestrates the entire training loop on ANE hardware. |
-| `ane_trainer.utils` | `export_model()` | Tools for saving and optimizing the trained model. |
+| `ane_trainer.cli` | `main_cli()` | Parses the arguments and runs the training loop. |
+| `ane_trainer.data` | `load_dataset()` | Downloads and loads MNIST as NumPy arrays. |
+| `ane_trainer.models` | `build_model()` | Builds the two-layer network. |
+| `ane_trainer.core` | `train_step()`, `ane_forward_pass()` | One SGD step; a forward pass that runs on the CPU. |
+| `ane_trainer.utils` | `is_apple_silicon()` | Reports whether the machine is an Apple Silicon Mac. |
+
+There is no `Trainer` class, no `run_training()` function, no model export and no evaluation helper.
