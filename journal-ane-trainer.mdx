@@ -1,6 +1,6 @@
 ---
-title: "ANE Trainer: Train neural networks on Apple Neural Engine via reverse-eng"
-abstract: "Train small neural networks directly on Apple Neural Engine hardware."
+title: "ANE Trainer: A CPU training scaffold for Apple Neural Engine experiments"
+abstract: "Trains a small two-layer network on MNIST with PyTorch on the CPU. The Apple Neural Engine path is a placeholder; nothing runs on the Neural Engine."
 authors:
   - name: "Andrew Young"
     affiliation: "Automate Capture Research"
@@ -8,18 +8,18 @@ publishedDate: 2026-04-05
 tags:
   - Neural Networks
   - Apple Neural Engine
-  - Reverse Engineering
-  - APIs
   - Machine Learning
 status: published
 featured: false
 pdfUrl: "https://research.automate-capture.com/papers/RR-ane-trainer-Young2026.pdf"
 ---
 
-This past cycle has been intensely focused on building the `ane_trainer` package, a project driven by a very specific, yet increasingly relevant, research motivation: bridging the gap between high-level ML frameworks and specialized, low-power hardware accelerators like the Apple Neural Engine (ANE). Standard ML workflows are heavily optimized for GPUs, which are powerful but often power-hungry. The ANE, on the other hand, is designed for efficient, on-device inference and training of smaller models, making it ideal for edge computing applications where battery life and thermal constraints are paramount. The core goal of `ane_trainer` is to democratize access to this hardware. Right now, the official tooling for deep learning on ANE is often opaque or requires deep, low-level integration. We aimed to create a user-friendly Python interface—a CLI tool—that abstracts away the complexity, allowing a researcher to define a simple PyTorch model and run the training loop directly on the ANE, bypassing much of the traditional, cumbersome deployment pipeline.
+*Correction, December 2026: the first version of this post said the package trains models on the Apple Neural Engine through reverse-engineered APIs. It does not. The text below describes what the code does.*
 
-Technically, the architecture is a multi-stage orchestration process. The user interacts solely with `ane_trainer/cli.py`, providing parameters like dataset path and model architecture. Behind the scenes, the magic happens through reverse-engineered APIs. Since direct, stable SDK access for full training workflows on the ANE is limited, we had to meticulously analyze the underlying system calls and memory structures used by existing Apple ML frameworks. This involved identifying the necessary data serialization formats and the specific command sequences required to offload computation kernels to the ANE. The process flows like this: the standard PyTorch model is defined in Python, but before the forward/backward pass, the model weights and the input data are serialized into a format the reverse-engineered layer expects. The CLI then calls the custom ANE interface layer, which handles the data transfer, kernel invocation on the ANE, and retrieval of the computed gradients or loss values, which are then fed back into the PyTorch optimizer for the next step.
+`ane_trainer` is a Python package that trains a small two-layer network on MNIST handwritten digits with PyTorch. The research question behind it is whether a network that small could be trained with the Apple Neural Engine (ANE) doing the work. Apple exposes the ANE for running trained models, not for training, so the idea would need undocumented interfaces. The package so far is the scaffold around that question, and it does not answer it.
 
-What we’ve learned is a profound lesson in the trade-off between abstraction and performance. While the CLI successfully orchestrates the training loop, the reverse-engineering layer introduces significant overhead and fragility. The APIs we've mapped are highly sensitive to minor OS or framework updates, meaning the stability of `ane_trainer` is currently tied to the stability of our reverse-engineering efforts, not just the ML code itself. Furthermore, while we can train *small* models (like MNIST classifiers), scaling this to complex architectures like ResNet is currently infeasible due to the limitations in the exposed ANE training primitives. Future work must focus heavily on creating a more robust, perhaps intermediate representation layer, rather than relying solely on direct API calls, to improve portability and resilience.
+What the code does: `python -m ane_trainer --dataset ./mnist_data --epochs 5 --output model.pt` loads MNIST, builds a network of two linear layers with a ReLU between them, runs plain SGD over batches (`train_step()` in `ane_trainer/core.py`), prints one loss line per epoch and saves the weights. Everything runs on the CPU through PyTorch, on any operating system. A function called `ane_forward_pass()` checks whether the machine is an Apple Silicon Mac and then computes on the CPU in every case, because the branch where the ANE would be called is an empty placeholder. The training step does not call that function at all.
 
-This project sits at a fascinating intersection of systems programming, hardware acceleration, and applied ML. It directly contributes to the broader research area of "TinyML" and efficient edge AI. While Google and Apple are pushing their own proprietary stacks, our work attempts to create a more agnostic, Python-centric bridge. By demonstrating that a high-level framework can successfully drive a low-level accelerator via custom tooling, we provide a proof-of-concept for how academic researchers can begin to leverage these powerful, yet often locked-down, mobile accelerators for novel, resource-constrained AI research.
+What was not done: no interface of the ANE was reverse-engineered, no code runs on the Neural Engine, and nothing was tried on a Mac with an Apple chip. The repository records no accuracy, loss curve, speed or energy figure. The 64 tests in `tests/` check input validation, platform detection and the basic functions; they passed on one Linux machine in December 2026.
+
+What remains open: a way to run a forward pass on the ANE, a way to get gradients from it, and a measurement against CPU training. Those would be the first things to build and measure, in that order. The package's own paper states the same position: it is a skeleton, and empirical results on ANE training are not available.
