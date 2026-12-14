@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Train small neural networks directly on Apple Neural Engine hardware.">
+        <meta name="description" content="Trains a small two-layer network on MNIST with PyTorch on the CPU; the Apple Neural Engine path is a placeholder.">
       
       
         <meta name="author" content="Andrew Young">
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#ane-trainer-quick-start-guide" class="md-skip">
+        <a href="#quick-start" class="md-skip">
           Skip to content
         </a>
       
@@ -566,10 +566,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#prerequisites" class="md-nav__link">
+  <a href="#command-line" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prerequisites
+        Command line
       
     </span>
   </a>
@@ -577,10 +577,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-concepts" class="md-nav__link">
+  <a href="#python" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Concepts
+        Python
       
     </span>
   </a>
@@ -588,60 +588,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#usage-examples" class="md-nav__link">
+  <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🛠️ Usage Examples
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="🛠️ Usage Examples">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#example-1-quick-cli-training-run-mnist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 1: Quick CLI Training Run (MNIST)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-2-custom-training-script-using-python-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 2: Custom Training Script (Using Python API)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-3-model-inspection-and-export" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 3: Model Inspection and Export
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        📚 Module Reference
+        Modules
       
     </span>
   </a>
@@ -799,10 +749,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#prerequisites" class="md-nav__link">
+  <a href="#command-line" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Prerequisites
+        Command line
       
     </span>
   </a>
@@ -810,10 +760,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#core-concepts" class="md-nav__link">
+  <a href="#python" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Core Concepts
+        Python
       
     </span>
   </a>
@@ -821,60 +771,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#usage-examples" class="md-nav__link">
+  <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🛠️ Usage Examples
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="🛠️ Usage Examples">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#example-1-quick-cli-training-run-mnist" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 1: Quick CLI Training Run (MNIST)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-2-custom-training-script-using-python-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 2: Custom Training Script (Using Python API)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#example-3-model-inspection-and-export" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Example 3: Model Inspection and Export
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#module-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        📚 Module Reference
+        Modules
       
     </span>
   </a>
@@ -901,130 +801,73 @@
   
 
 
-<h1 id="ane-trainer-quick-start-guide">🚀 ANE Trainer Quick Start Guide<a class="headerlink" href="#ane-trainer-quick-start-guide" title="Permanent link">&para;</a></h1>
-<p>Welcome to <code>ane_trainer</code>! This package provides a streamlined command-line interface to train small neural networks specifically targeting Apple Neural Engine (ANE) hardware.</p>
-<p>This guide will get you up and running quickly.</p>
-<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p>Before you begin, ensure you have the necessary environment set up. Since this package interacts with low-level hardware APIs, specific dependencies (like PyTorch/TensorFlow compiled for Metal/ANE) are assumed to be installed.</p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Assuming you are using pip to install the package</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pip<span class="w"> </span>install<span class="w"> </span>ane_trainer
+<h1 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h1>
+<p>This page trains the two-layer network on MNIST. Everything runs on the CPU through PyTorch; nothing here uses the Apple Neural Engine. Install the package first: see <a href="../installation/">Installation</a>.</p>
+<h2 id="command-line">Command line<a class="headerlink" href="#command-line" title="Permanent link">&para;</a></h2>
+<p>All three of <code>--dataset</code>, <code>--epochs</code> and <code>--output</code> are required. The folder that will hold the output file must already exist, and so must the parent of the dataset folder. The first run downloads MNIST into the dataset folder.</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>ane_trainer<span class="w"> </span>--dataset<span class="w"> </span>./mnist_data<span class="w"> </span>--epochs<span class="w"> </span><span class="m">5</span><span class="w"> </span>--output<span class="w"> </span>model.pt
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>-m<span class="w"> </span>ane_trainer<span class="w"> </span>--dataset<span class="w"> </span>./mnist_data<span class="w"> </span>--epochs<span class="w"> </span><span class="m">10</span><span class="w"> </span>--output<span class="w"> </span>model.pt<span class="w"> </span>--batch-size<span class="w"> </span><span class="m">64</span><span class="w"> </span>--learning-rate<span class="w"> </span><span class="m">0</span>.005
 </code></pre></div>
-<h2 id="core-concepts">Core Concepts<a class="headerlink" href="#core-concepts" title="Permanent link">&para;</a></h2>
-<p>The <code>ane_trainer</code> package is structured around orchestrating the training pipeline:</p>
-<ol>
-<li><strong>Data Handling (<code>ane_trainer.data</code>):</strong> Loading and preprocessing datasets (e.g., MNIST).</li>
-<li><strong>Model Definition (<code>ane_trainer.models</code>):</strong> Defining the neural network architecture.</li>
-<li><strong>Training Logic (<code>ane_trainer.core</code>):</strong> The engine that manages the training loop, interfacing with ANE APIs.</li>
-<li><strong>Command Line Interface (<code>ane_trainer.cli</code>):</strong> The entry point for running training jobs from the terminal.</li>
-</ol>
-<h2 id="usage-examples">🛠️ Usage Examples<a class="headerlink" href="#usage-examples" title="Permanent link">&para;</a></h2>
-<p>You can use <code>ane_trainer</code> in two primary ways: via the <strong>Command Line Interface (CLI)</strong> for quick runs, or by importing modules directly in a <strong>Python script</strong> for custom workflows.</p>
-<hr />
-<h3 id="example-1-quick-cli-training-run-mnist">Example 1: Quick CLI Training Run (MNIST)<a class="headerlink" href="#example-1-quick-cli-training-run-mnist" title="Permanent link">&para;</a></h3>
-<p>This is the fastest way to test the package. It uses the default settings to train a basic model on the MNIST dataset.</p>
-<p><strong>Command:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ane_trainer<span class="w"> </span>train<span class="w"> </span>--dataset<span class="w"> </span>mnist<span class="w"> </span>--epochs<span class="w"> </span><span class="m">5</span><span class="w"> </span>--batch-size<span class="w"> </span><span class="m">32</span>
+<p>The command prints one line per epoch, <code>Epoch N: Loss x.xxxx</code>, and saves the weights with <code>torch.save(model.state_dict(), ...)</code>. Defaults are batch size 32 and learning rate 0.01 (plain SGD, no momentum).</p>
+<h2 id="python">Python<a class="headerlink" href="#python" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ane_trainer.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_model</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ane_trainer.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dataset</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ane_trainer.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_step</span><span class="p">,</span> <span class="n">ane_forward_pass</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">load_dataset</span><span class="p">(</span><span class="s2">"./mnist_data"</span><span class="p">)</span>  <span class="c1"># X: (N, 28, 28) float32 in [0, 1]</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">model</span> <span class="o">=</span> <span class="n">build_model</span><span class="p">(</span><span class="n">input_size</span><span class="o">=</span><span class="mi">784</span><span class="p">,</span> <span class="n">hidden_size</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">output_size</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">optimizer</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">loss_fn</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">CrossEntropyLoss</span><span class="p">()</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">x_batch</span> <span class="o">=</span> <span class="n">X_train</span><span class="p">[:</span><span class="mi">32</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">784</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">y_batch</span> <span class="o">=</span> <span class="n">y_train</span><span class="p">[:</span><span class="mi">32</span><span class="p">]</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">loss</span> <span class="o">=</span> <span class="n">train_step</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x_batch</span><span class="p">,</span> <span class="n">y_batch</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">,</span> <span class="n">loss_fn</span><span class="p">)</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loss: </span><span class="si">{</span><span class="n">loss</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">logits</span> <span class="o">=</span> <span class="n">ane_forward_pass</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x_batch</span><span class="p">)</span>  <span class="c1"># numpy float32, shape (32, 10); CPU in every case today</span>
 </code></pre></div>
-<p><strong>What happens:</strong>
-1.  <code>ane_trainer/cli.py</code> parses the arguments.
-2.  <code>ane_trainer/data.py.load_dataset('mnist')</code> fetches the data.
-3.  <code>ane_trainer/models.py.build_model()</code> creates the network.
-4.  <code>ane_trainer/core.py.run_training()</code> executes the loop, leveraging ANE optimizations.</p>
-<hr />
-<h3 id="example-2-custom-training-script-using-python-api">Example 2: Custom Training Script (Using Python API)<a class="headerlink" href="#example-2-custom-training-script-using-python-api" title="Permanent link">&para;</a></h3>
-<p>If you need fine-grained control over hyperparameters or data loading, import the core components directly into your script (e.g., <code>custom_train.py</code>).</p>
-<p><strong><code>custom_train.py</code>:</strong></p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ane_trainer.data</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">data_loader</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ane_trainer.models</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">model_builder</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ane_trainer.core</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">trainer_core</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># 1. Load Data</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Loading custom dataset...&quot;</span><span class="p">)</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">train_loader</span><span class="p">,</span> <span class="n">test_loader</span> <span class="o">=</span> <span class="n">data_loader</span><span class="o">.</span><span class="n">load_dataset</span><span class="p">(</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">dataset_name</span><span class="o">=</span><span class="s2">&quot;mnist&quot;</span><span class="p">,</span> 
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">split</span><span class="o">=</span><span class="s2">&quot;train_test&quot;</span><span class="p">,</span> 
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">batch_size</span><span class="o">=</span><span class="mi">64</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># 2. Build Model</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Building model architecture...&quot;</span><span class="p">)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">model</span> <span class="o">=</span> <span class="n">model_builder</span><span class="o">.</span><span class="n">build_model</span><span class="p">(</span><span class="n">layers</span><span class="o">=</span><span class="p">[</span><span class="mi">32</span><span class="p">,</span> <span class="mi">16</span><span class="p">])</span> <span class="c1"># Example: 2 hidden layers</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># 3. Run Training</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Starting ANE training process...&quot;</span><span class="p">)</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">results</span> <span class="o">=</span> <span class="n">trainer_core</span><span class="o">.</span><span class="n">run_training</span><span class="p">(</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="n">train_loader</span><span class="o">=</span><span class="n">train_loader</span><span class="p">,</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="n">test_loader</span><span class="o">=</span><span class="n">test_loader</span><span class="p">,</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">epochs</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.001</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="p">)</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">--- Training Complete ---&quot;</span><span class="p">)</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Final Test Accuracy: </span><span class="si">{</span><span class="n">results</span><span class="p">[</span><span class="s1">&#39;accuracy&#39;</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-</code></pre></div>
-<p><strong>Execution:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python<span class="w"> </span>custom_train.py
-</code></pre></div>
-<hr />
-<h3 id="example-3-model-inspection-and-export">Example 3: Model Inspection and Export<a class="headerlink" href="#example-3-model-inspection-and-export" title="Permanent link">&para;</a></h3>
-<p>You can use the package utilities to inspect the model structure or prepare it for deployment without running a full training cycle.</p>
-<p><strong><code>inspect_model.py</code>:</strong></p>
-<div class="language-python highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ane_trainer.models</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">model_builder</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">ane_trainer.utils</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">utils</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Define a simple model structure</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">my_model</span> <span class="o">=</span> <span class="n">model_builder</span><span class="o">.</span><span class="n">build_model</span><span class="p">(</span><span class="n">layers</span><span class="o">=</span><span class="p">[</span><span class="mi">128</span><span class="p">,</span> <span class="mi">64</span><span class="p">])</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Inspect the structure</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;--- Model Summary ---&quot;</span><span class="p">)</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">model_builder</span><span class="o">.</span><span class="n">print_model_summary</span><span class="p">(</span><span class="n">my_model</span><span class="p">)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># Export the model weights in ANE-compatible format (if supported by the backend)</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">output_path</span> <span class="o">=</span> <span class="s2">&quot;ane_optimized_model.ane&quot;</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">utils</span><span class="o">.</span><span class="n">export_model</span><span class="p">(</span><span class="n">my_model</span><span class="p">,</span> <span class="n">output_path</span><span class="p">)</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Model successfully exported to </span><span class="si">{</span><span class="n">output_path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-</code></pre></div>
-<p><strong>Execution:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python<span class="w"> </span>inspect_model.py
-</code></pre></div>
-<h2 id="module-reference">📚 Module Reference<a class="headerlink" href="#module-reference" title="Permanent link">&para;</a></h2>
+<p><code>example.py</code> in the repository root runs a 3-epoch version of the same workflow.</p>
+<h2 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Module</th>
-<th style="text-align: left;">Primary Function</th>
-<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Main function</th>
+<th style="text-align: left;">What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>ane_trainer.cli</code></td>
-<td style="text-align: left;"><code>main()</code></td>
-<td style="text-align: left;">Entry point for command-line execution.</td>
+<td style="text-align: left;"><code>main_cli()</code></td>
+<td style="text-align: left;">Parses the arguments and runs the training loop.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ane_trainer.data</code></td>
 <td style="text-align: left;"><code>load_dataset()</code></td>
-<td style="text-align: left;">Handles fetching and preparing MNIST/other datasets.</td>
+<td style="text-align: left;">Downloads and loads MNIST as NumPy arrays.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ane_trainer.models</code></td>
 <td style="text-align: left;"><code>build_model()</code></td>
-<td style="text-align: left;">Constructs the neural network architecture.</td>
+<td style="text-align: left;">Builds the two-layer network.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ane_trainer.core</code></td>
-<td style="text-align: left;"><code>run_training()</code></td>
-<td style="text-align: left;">Orchestrates the entire training loop on ANE hardware.</td>
+<td style="text-align: left;"><code>train_step()</code>, <code>ane_forward_pass()</code></td>
+<td style="text-align: left;">One SGD step; a forward pass that runs on the CPU.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ane_trainer.utils</code></td>
-<td style="text-align: left;"><code>export_model()</code></td>
-<td style="text-align: left;">Tools for saving and optimizing the trained model.</td>
+<td style="text-align: left;"><code>is_apple_silicon()</code></td>
+<td style="text-align: left;">Reports whether the machine is an Apple Silicon Mac.</td>
 </tr>
 </tbody>
 </table>
+<p>There is no <code>Trainer</code> class, no <code>run_training()</code> function, no model export and no evaluation helper.</p>
 
 
 

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Train small neural networks directly on Apple Neural Engine hardware.">
+        <meta name="description" content="Trains a small two-layer network on MNIST with PyTorch on the CPU; the Apple Neural Engine path is a placeholder.">
       
       
         <meta name="author" content="Andrew Young">
@@ -452,10 +452,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
+  <a href="#what-it-is" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ✨ Features
+        What it is
       
     </span>
   </a>
@@ -463,10 +463,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
+  <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🛠️ Quick Start
+        Next steps
       
     </span>
   </a>
@@ -731,10 +731,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
+  <a href="#what-it-is" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ✨ Features
+        What it is
       
     </span>
   </a>
@@ -742,10 +742,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
+  <a href="#next-steps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🛠️ Quick Start
+        Next steps
       
     </span>
   </a>
@@ -773,69 +773,29 @@
 
 
 <h1 id="ane-trainer">ANE Trainer<a class="headerlink" href="#ane-trainer" title="Permanent link">&para;</a></h1>
-<div class="hero">
-  <div class="container">
-    <h1 class="display-1">🚀 ANE Trainer</h1>
-    <p class="lead">Train small neural networks directly on Apple Neural Engine hardware.</p>
-    <a href="#getting-started" class="btn btn-primary btn-lg mt-4">Get Started Now</a>
-  </div>
+<p>ANE Trainer trains a small two-layer network on MNIST handwritten digits with PyTorch, and wraps the forward pass in a function meant to be routed to the Apple Neural Engine later.</p>
+<div class="admonition warning">
+<p class="admonition-title">Status</p>
+<p>This is an experimental implementation, installed from source. <strong>No part of it runs on the Neural Engine yet.</strong> All training and inference run on the CPU through PyTorch, on any operating system. The repository has no recorded training results, and it is not published on PyPI.</p>
 </div>
-
-<hr />
-<h2 id="features">✨ Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
-<p>ANE Trainer provides a streamlined, high-performance path to deploying and training lightweight models optimized for Apple Silicon.</p>
-<div class="row mt-5">
-  <div class="col-md-4 mb-4">
-    <div class="card h-100 shadow-sm border-0">
-      <div class="card-body text-center">
-        <i class="fas fa-apple fa-3x text-primary mb-3"></i>
-        <h5 class="card-title">Native ANE Acceleration</h5>
-        <p class="card-text">Leverage the power of the Apple Neural Engine for ultra-fast inference and training on-device.</p>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4 mb-4">
-    <div class="card h-100 shadow-sm border-0">
-      <div class="card-body text-center">
-        <i class="fas fa-code fa-3x text-success mb-3"></i>
-        <h5 class="card-title">Simple Python Interface</h5>
-        <p class="card-text">Define your models using familiar frameworks like PyTorch or TensorFlow, abstracted by our CLI.</p>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4 mb-4">
-    <div class="card h-100 shadow-sm border-0">
-      <div class="card-body text-center">
-        <i class="fas fa-bolt fa-3x text-warning mb-3"></i>
-        <h5 class="card-title">Lightweight Training</h5>
-        <p class="card-text">Perfect for small, efficient models (e.g., MNIST classification) where low latency is critical.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<hr />
-<h2 id="quick-start">🛠️ Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
-<p>Get the trainer up and running in minutes.</p>
-<div class="alert alert-info mt-4">
-  <h4 class="alert-heading">Installation</h4>
-  <p>Install the package via pip:</p>
-  <pre><code>pip install ane-trainer</code></pre>
-</div>
-
-<div class="d-grid gap-2 d-md-flex justify-content-md-start mt-4">
-  <a href="getting_started.md" class="btn btn-primary btn-lg px-4">➡️ Start Training Today</a>
-</div>
-
-<hr />
-<p><a id="getting-started"></a></p>
-<h2 class="mt-5">Getting Started</h2>
-<p>Follow our detailed guide to load a dataset, build your model, and execute the training pipeline on your Apple hardware.</p>
-
-<!-- Placeholder for navigation/next steps -->
-<div class="text-center mt-5">
-    <a href="api_reference.md" class="btn btn-outline-secondary">View API Reference</a>
-</div>
+<p><img alt="One training step on a batch of 32 MNIST digits: the batch goes through the two-layer SimpleNN, CrossEntropyLoss, a backward pass and an SGD update, all as PyTorch CPU operations. The Apple Neural Engine is shown dashed because no code calls it." src="assets/figures/step-light.svg#only-light" />
+<img alt="One training step on a batch of 32 MNIST digits: the batch goes through the two-layer SimpleNN, CrossEntropyLoss, a backward pass and an SGD update, all as PyTorch CPU operations. The Apple Neural Engine is shown dashed because no code calls it." src="assets/figures/step-dark.svg#only-dark" /></p>
+<h2 id="what-it-is">What it is<a class="headerlink" href="#what-it-is" title="Permanent link">&para;</a></h2>
+<p>The Apple Neural Engine (ANE) is the accelerator in Apple Silicon chips. Apple exposes it for running trained models, not for training. The project asks whether training could be made to use it through undocumented interfaces. The code so far is the surrounding scaffold:</p>
+<ul>
+<li><code>ane_trainer.data.load_dataset()</code> downloads and loads MNIST.</li>
+<li><code>ane_trainer.models.build_model()</code> builds a two-layer network (Linear, ReLU, Linear).</li>
+<li><code>ane_trainer.core.train_step()</code> runs one SGD step on the CPU.</li>
+<li><code>ane_trainer.core.ane_forward_pass()</code> checks for Apple Silicon and then runs the model on the CPU in every case. The branch where the ANE would be used is an empty placeholder.</li>
+<li><code>python -m ane_trainer</code> loops over <code>train_step()</code> and saves the weights.</li>
+</ul>
+<h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="getting-started/installation/">Installation</a> and <a href="getting-started/quick-start/">Quick Start</a> show how to install from source and run a training.</li>
+<li><a href="architecture/">Architecture</a> describes how the modules fit together.</li>
+<li><a href="reference/">API Reference</a> lists the functions that exist.</li>
+<li><a href="research/">Research</a> gives the background and the open questions.</li>
+</ul>
 
 
 

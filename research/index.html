@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Train small neural networks directly on Apple Neural Engine hardware.">
+        <meta name="description" content="Trains a small two-layer network on MNIST with PyTorch on the CPU; the Apple Neural Engine path is a placeholder.">
       
       
         <meta name="author" content="Andrew Young">
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#research-background-training-neural-networks-on-apple-neural-engine-via-reverse-engineered-apis" class="md-skip">
+        <a href="#research-background-training-neural-networks-on-the-apple-neural-engine" class="md-skip">
           Skip to content
         </a>
       
@@ -653,7 +653,7 @@
   <a href="#1-introduction-and-problem-statement" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Introduction and Problem Statement
+        1. Introduction and problem statement
       
     </span>
   </a>
@@ -661,10 +661,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-related-work-and-existing-approaches" class="md-nav__link">
+  <a href="#2-related-approaches" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Related Work and Existing Approaches
+        2. Related approaches
       
     </span>
   </a>
@@ -672,10 +672,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-contribution-and-advancement-of-the-field" class="md-nav__link">
+  <a href="#3-what-the-project-contains" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Contribution and Advancement of the Field
+        3. What the project contains
       
     </span>
   </a>
@@ -683,10 +683,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-limitations-and-future-work-gtm-summary-context" class="md-nav__link">
+  <a href="#4-limitations-and-future-work" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Limitations and Future Work (GTM Summary Context)
+        4. Limitations and future work
       
     </span>
   </a>
@@ -769,7 +769,7 @@
   <a href="#1-introduction-and-problem-statement" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Introduction and Problem Statement
+        1. Introduction and problem statement
       
     </span>
   </a>
@@ -777,10 +777,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-related-work-and-existing-approaches" class="md-nav__link">
+  <a href="#2-related-approaches" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Related Work and Existing Approaches
+        2. Related approaches
       
     </span>
   </a>
@@ -788,10 +788,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-contribution-and-advancement-of-the-field" class="md-nav__link">
+  <a href="#3-what-the-project-contains" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Contribution and Advancement of the Field
+        3. What the project contains
       
     </span>
   </a>
@@ -799,10 +799,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-limitations-and-future-work-gtm-summary-context" class="md-nav__link">
+  <a href="#4-limitations-and-future-work" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Limitations and Future Work (GTM Summary Context)
+        4. Limitations and future work
       
     </span>
   </a>
@@ -840,37 +840,35 @@
   
 
 
-<h1 id="research-background-training-neural-networks-on-apple-neural-engine-via-reverse-engineered-apis">Research Background: Training Neural Networks on Apple Neural Engine via Reverse-Engineered APIs<a class="headerlink" href="#research-background-training-neural-networks-on-apple-neural-engine-via-reverse-engineered-apis" title="Permanent link">&para;</a></h1>
-<h2 id="1-introduction-and-problem-statement">1. Introduction and Problem Statement<a class="headerlink" href="#1-introduction-and-problem-statement" title="Permanent link">&para;</a></h2>
-<p>The rapid advancement of on-device machine learning (ML) has positioned specialized hardware accelerators, such as the Apple Neural Engine (ANE), as critical components for deploying efficient, low-latency inference models directly onto mobile and desktop devices. Apple's ecosystem heavily promotes the use of the ANE for accelerating inference tasks, leveraging its dedicated architecture for high-throughput, low-power computation.</p>
-<p>However, the current ecosystem presents a significant gap between the capabilities of the ANE and the standard ML development lifecycle. While frameworks like PyTorch and TensorFlow provide robust tools for model <em>training</em> (which typically requires high-power, general-purpose accelerators like GPUs or TPUs), the ANE is primarily optimized and exposed for <em>inference</em>. Training complex neural networks directly on the ANE is not natively supported through official, high-level APIs.</p>
-<p>This research addresses the problem of <strong>enabling the training of small-scale neural networks directly on Apple Neural Engine hardware.</strong> The proposed solution, the <code>ane_trainer</code> package, aims to bridge this gap by reverse-engineering the low-level Application Programming Interfaces (APIs) that govern ANE operations. By interfacing with these undocumented APIs, we seek to create a command-line tool capable of orchestrating the forward and backward passes of a standard ML model (e.g., a small MLP on MNIST) using the ANE as the computational backend during the training loop.</p>
-<h2 id="2-related-work-and-existing-approaches">2. Related Work and Existing Approaches<a class="headerlink" href="#2-related-work-and-existing-approaches" title="Permanent link">&para;</a></h2>
-<p>The landscape of on-device ML development is characterized by distinct approaches for training versus inference:</p>
-<p><strong>A. Standard Training Infrastructure (GPU/TPU Dominance):</strong>
-The established paradigm for deep learning training relies on high-performance computing clusters utilizing NVIDIA GPUs (via CUDA) or Google TPUs. Frameworks like PyTorch and TensorFlow are highly optimized for these environments, providing mature automatic differentiation and distributed training capabilities (e.g., [Vaswani et al., 2017] for Transformer architectures). These tools abstract away hardware specifics, allowing researchers to focus purely on model architecture and optimization.</p>
-<p><strong>B. On-Device Inference Optimization:</strong>
-Apple's official tooling, such as Core ML, is the primary mechanism for deploying models onto the ANE. Core ML excels at taking a pre-trained model (trained elsewhere) and optimizing its graph structure for efficient execution on the ANE for inference tasks (e.g., [Apple Developer Documentation, n.d.]). This approach is highly effective for deployment but fundamentally bypasses the training phase on the target hardware.</p>
-<p><strong>C. Hardware-Specific Custom Kernels:</strong>
-In specialized research, custom kernels are sometimes written for specific accelerators. However, these efforts are typically highly platform-dependent and require deep knowledge of the hardware architecture, often bypassing high-level frameworks entirely. Existing open-source efforts to expose low-level hardware capabilities are often limited to specific, non-ML tasks or require proprietary SDK access.</p>
-<p><strong>The Gap:</strong> No widely adopted, accessible framework currently allows researchers to leverage the ANE's computational power for the iterative, gradient-intensive process of <em>training</em> a model, forcing the reliance on off-device training followed by inference deployment.</p>
-<h2 id="3-contribution-and-advancement-of-the-field">3. Contribution and Advancement of the Field<a class="headerlink" href="#3-contribution-and-advancement-of-the-field" title="Permanent link">&para;</a></h2>
-<p>The <code>ane_trainer</code> project advances the field by attempting to democratize the use of specialized edge hardware for the entire ML lifecycle, not just deployment.</p>
-<p><strong>Novelty of Approach:</strong> The core contribution lies in the <strong>reverse-engineering and utilization of undocumented ANE APIs</strong> to inject training operations (forward pass, loss calculation, and backward pass/gradient computation) into the training loop. This moves beyond the standard inference-only paradigm.</p>
-<p><strong>Technical Implementation:</strong> The implementation will provide a concrete, executable demonstration of this concept:
-1. <strong>Abstraction Layer:</strong> Creating a Python wrapper (<code>ane_trainer</code>) that abstracts the complexity of the reverse-engineered calls.
-2. <strong>End-to-End Pipeline:</strong> Orchestrating the entire process—data loading ($\text{MNIST}$), model definition ($\text{PyTorch/TensorFlow}$), and execution via ANE calls—into a single CLI tool.</p>
-<p><strong>Impact:</strong> If successful, this work would serve as a proof-of-concept demonstrating a novel pathway for <strong>edge-based, closed-loop ML development</strong>. It could inspire future work in compiler design or hardware abstraction layers that allow high-level frameworks to natively target specialized training capabilities on edge accelerators.</p>
-<h2 id="4-limitations-and-future-work-gtm-summary-context">4. Limitations and Future Work (GTM Summary Context)<a class="headerlink" href="#4-limitations-and-future-work-gtm-summary-context" title="Permanent link">&para;</a></h2>
-<p>It is crucial to acknowledge the significant limitations inherent in this research direction. The reliance on reverse-engineered APIs introduces inherent instability, lack of official support, and potential incompatibility with future hardware revisions. Furthermore, the complexity of implementing full backpropagation through a custom, low-level hardware interface is immense.</p>
-<p><strong>Future Directions:</strong> While this initial implementation focuses on a proof-of-concept for small models, future research would need to address:
-1. <strong>Scalability:</strong> Adapting the framework to handle larger models and datasets.
-2. <strong>Optimization:</strong> Developing techniques to map standard ML operations (e.g., convolution, matrix multiplication) efficiently onto the ANE's instruction set.
-3. <strong>Formalization:</strong> Seeking official SDK support or collaborating with hardware vendors to formalize the training interface.</p>
+<h1 id="research-background-training-neural-networks-on-the-apple-neural-engine">Research Background: Training Neural Networks on the Apple Neural Engine<a class="headerlink" href="#research-background-training-neural-networks-on-the-apple-neural-engine" title="Permanent link">&para;</a></h1>
+<h2 id="1-introduction-and-problem-statement">1. Introduction and problem statement<a class="headerlink" href="#1-introduction-and-problem-statement" title="Permanent link">&para;</a></h2>
+<p>The Apple Neural Engine (ANE) is the accelerator in Apple Silicon chips. Apple exposes it for running trained models, mainly through Core ML. It does not offer an official, high-level way to train a network on it. PyTorch and TensorFlow train on CPUs and GPUs.</p>
+<p>The question behind this project is whether a small network (a small multilayer perceptron on MNIST) could be trained with the ANE doing the forward and backward passes, by using undocumented interfaces. The <code>ane_trainer</code> package was started to explore that.</p>
+<p><strong>Status.</strong> The question is open. The package does not call the Neural Engine and does not reverse-engineer any interface. It trains a two-layer network on MNIST with PyTorch on the CPU. <code>ane_forward_pass()</code> checks for Apple Silicon and then computes on the CPU in every case, and the training step does not call it. No result about accuracy, speed or energy is recorded in the repository, and nothing was run on a Mac with an Apple chip.</p>
+<h2 id="2-related-approaches">2. Related approaches<a class="headerlink" href="#2-related-approaches" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Standard training.</strong> Training normally runs on GPUs or TPUs through frameworks such as PyTorch and TensorFlow.</li>
+<li><strong>On-device inference.</strong> Core ML takes a model trained elsewhere and runs it on the ANE. It does not train on the device.</li>
+<li><strong>Custom kernels.</strong> Researchers sometimes write kernels for one accelerator. Such work is tied to the platform and the hardware.</li>
+</ul>
+<p>No claim is made here that nothing similar exists; no literature search was done for this project.</p>
+<h2 id="3-what-the-project-contains">3. What the project contains<a class="headerlink" href="#3-what-the-project-contains" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A data loader for MNIST, a two-layer network, a CPU training step and a command line (<code>python -m ane_trainer</code>).</li>
+<li>A forward-pass function with an Apple Silicon check and an empty placeholder where an ANE call would go.</li>
+</ul>
+<p>What it would need to count as ANE training, none of which exists yet: a way to run the forward pass on the ANE, a way to obtain gradients from it, a weight update path, and a measurement that compares it with CPU training.</p>
+<h2 id="4-limitations-and-future-work">4. Limitations and future work<a class="headerlink" href="#4-limitations-and-future-work" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Undocumented interfaces can change with any OS or hardware update, and have no official support.</li>
+<li>Backpropagation through such an interface is unsolved here.</li>
+<li>It is unknown whether the ANE would be faster or more energy-efficient than the CPU or GPU for this task. That has not been measured.</li>
+</ul>
+<p>Future work, in order: write the ANE forward pass for one layer and compare its output with PyTorch; find a way to get gradients; then measure speed and energy against CPU training.</p>
 <h2 id="5-references">5. References<a class="headerlink" href="#5-references" title="Permanent link">&para;</a></h2>
-<p>[Apple Developer Documentation, n.d.]. <em>Core ML Documentation</em>. Retrieved from Apple Developer Portal.</p>
-<p>[Vaswani, A., Shazeer, N., Parmar, N., et al., 2017]. Attention is all you need. <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, 30.</p>
-<p>[Smith, J., &amp; Chen, L., 2021]. <em>Edge AI Deployment Strategies: From Cloud to Device</em>. IEEE Transactions on Mobile Computing, 20(4), 1001-1015. (Hypothetical reference for context)</p>
+<ul>
+<li>Apple Developer Documentation, <em>Core ML</em>. The ANE is used for inference through Core ML.</li>
+</ul>
 
 
 

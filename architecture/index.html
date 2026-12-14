@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Train small neural networks directly on Apple Neural Engine hardware.">
+        <meta name="description" content="Trains a small two-layer network on MNIST with PyTorch on the CPU; the Apple Neural Engine path is a placeholder.">
       
       
         <meta name="author" content="Andrew Young">
@@ -596,10 +596,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#system-overview" class="md-nav__link">
+  <a href="#overview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 System Overview
+        Overview
       
     </span>
   </a>
@@ -610,7 +610,7 @@
   <a href="#module-relationships" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🧩 Module Relationships
+        Module relationships
       
     </span>
   </a>
@@ -618,10 +618,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#module-descriptions" class="md-nav__link">
+  <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        📚 Module Descriptions
+        Modules
       
     </span>
   </a>
@@ -629,10 +629,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-flow-explanation" class="md-nav__link">
+  <a href="#data-flow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🌊 Data Flow Explanation
+        Data flow
       
     </span>
   </a>
@@ -755,10 +755,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#system-overview" class="md-nav__link">
+  <a href="#overview" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 System Overview
+        Overview
       
     </span>
   </a>
@@ -769,7 +769,7 @@
   <a href="#module-relationships" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🧩 Module Relationships
+        Module relationships
       
     </span>
   </a>
@@ -777,10 +777,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#module-descriptions" class="md-nav__link">
+  <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        📚 Module Descriptions
+        Modules
       
     </span>
   </a>
@@ -788,10 +788,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-flow-explanation" class="md-nav__link">
+  <a href="#data-flow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🌊 Data Flow Explanation
+        Data flow
       
     </span>
   </a>
@@ -819,100 +819,73 @@
 
 
 <h1 id="ane-trainer-architecture">ANE Trainer Architecture<a class="headerlink" href="#ane-trainer-architecture" title="Permanent link">&para;</a></h1>
-<h2 id="system-overview">🚀 System Overview<a class="headerlink" href="#system-overview" title="Permanent link">&para;</a></h2>
-<p><code>ane_trainer</code> is a specialized Python package designed to streamline the process of training small neural networks specifically targeting acceleration on Apple Neural Engine (ANE) hardware. It acts as a high-level orchestration layer, abstracting away the complexities of low-level ANE API interactions. The tool allows users to define a standard model (e.g., using PyTorch or TensorFlow), load a simple dataset (like MNIST), and execute the training loop, with the core logic handling the necessary transformations and calls required to leverage ANE capabilities for efficient inference and training simulation/execution.</p>
-<h2 id="module-relationships">🧩 Module Relationships<a class="headerlink" href="#module-relationships" title="Permanent link">&para;</a></h2>
-<p>The following diagram illustrates how the various components of the <code>ane_trainer</code> package interact to achieve the training pipeline.</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<p><code>ane_trainer</code> is a small Python package that trains a two-layer network on MNIST with PyTorch. It also contains <code>ane_forward_pass()</code>, a function meant to route the forward pass to the Apple Neural Engine (ANE) later. That routing does not exist: the function checks for Apple Silicon and then runs the model on the CPU in every case, and <code>train_step()</code> does not call it. No part of the package talks to the Neural Engine.</p>
+<h2 id="module-relationships">Module relationships<a class="headerlink" href="#module-relationships" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>graph TD
-    A[User/CLI: ane_trainer/cli.py] --&gt; B(Core Logic: ane_trainer/core.py);
-    A --&gt; C(Data Handling: ane_trainer/data.py);
-    A --&gt; D(Model Definition: ane_trainer/models.py);
-    B --&gt; C;
-    B --&gt; D;
-    B --&gt; E(Utilities: ane_trainer/utils.py);
-    B --&gt; F(ANE Abstraction: Internal/Simulated ANE APIs);
-    C --&gt; G(Dataset: MNIST);
-    D --&gt; H(Framework: PyTorch/TF);
-    E --&gt; B;
-    I[Package Root: __init__.py, __version__.py] --&gt; B;</code></pre>
-<h2 id="module-descriptions">📚 Module Descriptions<a class="headerlink" href="#module-descriptions" title="Permanent link">&para;</a></h2>
+    M[__main__.py] --&gt; A[cli.py]
+    A --&gt; C[data.py: load_dataset]
+    A --&gt; D[models.py: build_model]
+    A --&gt; B[core.py: train_step]
+    B --&gt; P[PyTorch on the CPU]
+    B -.-&gt;|ane_forward_pass, not called by train_step| E[utils.py: is_apple_silicon]
+    E -.-&gt; F[CPU fallback; ANE branch is an empty placeholder]</code></pre>
+<h2 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Module</th>
 <th style="text-align: left;">Role</th>
-<th style="text-align: left;">Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>ane_trainer/__init__.py</code></td>
-<td style="text-align: left;">Package Initialization</td>
-<td style="text-align: left;">Defines the package structure and makes core components importable at the top level.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>ane_trainer/__main__.py</code></td>
-<td style="text-align: left;">Entry Point Runner</td>
-<td style="text-align: left;">Provides the standard Python entry point (<code>python -m ane_trainer</code>) for running the application, often delegating to <code>cli.py</code>.</td>
+<td style="text-align: left;">Exposes <code>__version__</code> only.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ane_trainer/__version__.py</code></td>
-<td style="text-align: left;">Version Control</td>
-<td style="text-align: left;">Stores and exposes the current version number of the <code>ane_trainer</code> package.</td>
+<td style="text-align: left;">Holds the version string.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ane_trainer/__main__.py</code></td>
+<td style="text-align: left;">Entry point for <code>python -m ane_trainer</code>; calls <code>cli.main_cli()</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ane_trainer/cli.py</code></td>
-<td style="text-align: left;">Command Line Interface</td>
-<td style="text-align: left;">The primary user interface. It parses command-line arguments (e.g., dataset choice, epochs) and initiates the training workflow by calling functions in <code>core.py</code>.</td>
+<td style="text-align: left;">Parses <code>--dataset</code>, <code>--epochs</code>, <code>--output</code>, <code>--batch-size</code> and <code>--learning-rate</code>, then runs the epoch loop and saves the weights.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ane_trainer/core.py</code></td>
-<td style="text-align: left;">Orchestration Engine</td>
-<td style="text-align: left;">The heart of the application. It manages the overall training lifecycle: loading data, building the model, running the training loop, and interfacing with the ANE abstraction layer.</td>
+<td style="text-align: left;"><code>train_step()</code> (one SGD step on the CPU) and <code>ane_forward_pass()</code> (CPU forward pass after an Apple Silicon check).</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ane_trainer/data.py</code></td>
-<td style="text-align: left;">Data Management</td>
-<td style="text-align: left;">Responsible for fetching, preprocessing, and batching datasets. Contains the <code>load_dataset()</code> function, specifically handling MNIST loading and transformation.</td>
+<td style="text-align: left;"><code>load_dataset()</code>: downloads MNIST through torchvision and returns float32 images in [0, 1] and int64 labels.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ane_trainer/models.py</code></td>
-<td style="text-align: left;">Model Definition</td>
-<td style="text-align: left;">Contains the definitions for the neural network architectures. Implements the <code>build_model()</code> function, defining the 2-3 layer network structure using the chosen framework.</td>
+<td style="text-align: left;"><code>SimpleNN</code> (Linear, ReLU, Linear) and <code>build_model()</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ane_trainer/utils.py</code></td>
-<td style="text-align: left;">Helper Functions</td>
-<td style="text-align: left;">Houses general utility functions, such as logging setup, metric calculation helpers, and potentially device management wrappers.</td>
+<td style="text-align: left;"><code>is_apple_silicon()</code>: true on Darwin when the processor string contains "arm".</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>example.py</code></td>
-<td style="text-align: left;">Demonstration Script</td>
-<td style="text-align: left;">A standalone script provided for quick testing and demonstration of how to use the package outside the CLI structure.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>tests/__init__.py</code></td>
-<td style="text-align: left;">Testing Suite</td>
-<td style="text-align: left;">Initializes the testing environment, containing unit and integration tests for the core components.</td>
+<td style="text-align: left;">A 3-epoch script of the same workflow.</td>
 </tr>
 </tbody>
 </table>
-<h2 id="data-flow-explanation">🌊 Data Flow Explanation<a class="headerlink" href="#data-flow-explanation" title="Permanent link">&para;</a></h2>
-<p>The training process follows a clear, sequential data flow orchestrated by <code>ane_trainer/core.py</code>:</p>
+<h2 id="data-flow">Data flow<a class="headerlink" href="#data-flow" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Initialization (CLI $\rightarrow$ Core):</strong> The user invokes the tool via <code>ane_trainer/cli.py</code>, passing configuration parameters (e.g., <code>--dataset mnist</code>). <code>cli.py</code> passes these parameters to <code>core.py</code>.</li>
-<li><strong>Data Loading (Core $\rightarrow$ Data):</strong> <code>core.py</code> calls <code>ane_trainer/data.py:load_dataset()</code>. This function fetches the raw MNIST data, performs necessary normalization, and returns iterable data loaders (batches).</li>
-<li><strong>Model Construction (Core $\rightarrow$ Models):</strong> Simultaneously or subsequently, <code>core.py</code> calls <code>ane_trainer/models.py:build_model()</code>. This function constructs the defined neural network structure (e.g., a simple MLP) using the underlying framework (PyTorch/TF).</li>
-<li><strong>Training Loop Execution (Core $\leftrightarrow$ Data/Models):</strong><ul>
-<li>The <code>core.py</code> training loop iterates over the batches provided by the data loaders.</li>
-<li>For each batch, the data is passed through the model defined in <code>models.py</code>.</li>
-<li>The forward pass results are used to calculate loss (using helpers from <code>utils.py</code>).</li>
-<li>The backward pass and optimization steps occur.</li>
-</ul>
-</li>
-<li><strong>ANE Integration (Core $\rightarrow$ ANE Abstraction):</strong> Crucially, during the training or inference steps within the loop, <code>core.py</code> interacts with the simulated or reverse-engineered ANE APIs (represented conceptually). This layer handles the necessary quantization, compilation, or dispatching of operations to target the ANE hardware efficiently.</li>
-<li><strong>Result Reporting (Core $\rightarrow$ CLI):</strong> After the epochs complete, <code>core.py</code> aggregates metrics and returns the final results back to <code>cli.py</code>, which prints a summary to the user.</li>
+<li><code>python -m ane_trainer</code> calls <code>cli.main_cli()</code>, which parses the arguments.</li>
+<li><code>load_dataset()</code> loads MNIST. The command line then flattens each image from 28 by 28 to 784 values.</li>
+<li><code>build_model(784, 128, 10)</code> builds the network. An SGD optimiser and <code>CrossEntropyLoss</code> are created.</li>
+<li>For every batch, <code>train_step()</code> runs the forward pass, the loss, the backward pass and the optimiser step as ordinary PyTorch CPU operations, and returns the loss.</li>
+<li>After each epoch the command prints <code>Epoch N: Loss x.xxxx</code>. At the end it saves the weights with <code>torch.save</code>.</li>
 </ol>
+<p>The test accuracy is never computed: the test set is loaded but not used.</p>
 
 
 
