@@ -1,6 +1,6 @@
 site_name: ANE Trainer
 site_url: https://automate-capture.github.io/ane-trainer/
-site_description: "Train small neural networks directly on Apple Neural Engine hardware."
+site_description: "Trains a small two-layer network on MNIST with PyTorch on the CPU; the Apple Neural Engine path is a placeholder."
 site_author: Andrew Young
 repo_url: https://github.com/Automate-Capture/ane-trainer
 repo_name: Automate-Capture/ane-trainer

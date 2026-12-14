@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ane-trainer"
 version = "0.1.0"
-description = "Train small neural networks directly on Apple Neural Engine hardware."
+description = "Trains a small two-layer network on MNIST with PyTorch on the CPU; the Apple Neural Engine path is a placeholder."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"

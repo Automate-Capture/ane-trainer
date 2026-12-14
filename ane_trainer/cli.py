@@ -47,7 +47,7 @@ def main_cli() -> int:
             - Exit code 2 (standard argparse behavior)
     """
     parser = argparse.ArgumentParser(
-        description="Train neural networks on Apple Neural Engine via reverse-engineered APIs"
+        description="Train a small two-layer network on MNIST with PyTorch (CPU only)"
     )
 
     # Required arguments

@@ -1,4 +1,4 @@
-"""Training logic and hardware abstraction layer for ANE-aware forward passes and training steps."""
+"""Training step and a CPU forward pass with an Apple Silicon check (no Neural Engine code yet)."""
 
 import numpy as np
 import torch
@@ -8,7 +8,10 @@ from ane_trainer.utils import is_apple_silicon
 
 def ane_forward_pass(model: torch.nn.Module, x: np.ndarray) -> np.ndarray:
     """
-    Execute forward pass with ANE acceleration (if available) or CPU fallback.
+    Run a forward pass on the CPU, after checking for Apple Silicon.
+
+    The ANE branch is an empty placeholder: the result is computed by PyTorch on the CPU
+    in every case.
 
     Args:
         model (torch.nn.Module): PyTorch model in eval mode
@@ -19,16 +22,14 @@ def ane_forward_pass(model: torch.nn.Module, x: np.ndarray) -> np.ndarray:
 
     Hardware Behavior:
         On Apple Silicon (is_apple_silicon() == True):
-            - ATTEMPT: Use ANE via reverse-engineered APIs (implementation TBD)
-            - FALLBACK: If ANE unavailable, fall back to CPU silently
+            - Not implemented: the ANE branch is an empty placeholder, so the CPU is used
         On non-Apple hardware (is_apple_silicon() == False):
             - Use CPU execution via PyTorch
 
         In both cases: Same output dtype/shape, no errors raised
 
     Error Handling:
-        - No exceptions raised even if ANE unavailable
-        - Graceful fallback to CPU if ANE fails silently
+        - No ANE call is made, so there is nothing to fail
         - Raises ValueError if input shape/dtype invalid (development safeguard)
 
     Determinism:
